@@ -5,7 +5,7 @@ Tags: forms, form builder, pdf, gdpr, sepa
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -131,6 +131,11 @@ Deactivating keeps everything. Deleting removes all forms, settings, seal keys a
 
 == Changelog ==
 
+= 1.1.3 =
+* Security: on the PDF Verification page, a crafted PDF could use up the server's memory or keep it busy for a long time. The bundled PDF reader (smalot/pdfparser) is updated to 2.15.0, which fixes both (CVE-2026-134129, GHSA-2fjp-6r8q-fg35).
+* Fixed: on iPhones and iPads, the ALTCHA check could fail after the browser tab had been in the background, until the page was reloaded (ALTCHA updated to 3.9.0). The check now needs Chrome or Edge 107, Firefox 104 or Safari 15.4, or newer.
+* Changed: updated the bundled PDF libraries (mPDF 8.3.2, FPDI 2.6.11) and the icons in the admin area (Font Awesome 7.3.1).
+
 = 1.1.2 =
 * Changed: answers can no longer hold "<", ">", or a percent sign followed by two letters or digits that read as a character code (such as "%20"); the form says so at the field before sending. A "%" on its own ("50%", "50 % off") is still fine. This narrows 1.1.1's "answers are recorded exactly as typed": what WordPress's sanitizer would change is now refused instead.
 * Changed: an address pasted into a Website field with percent codes for non-ASCII characters ("…/M%C3%BCnchen", as browsers copy it) is shown with the characters themselves ("…/München").
@@ -151,7 +156,7 @@ Deactivating keeps everything. Deleting removes all forms, settings, seal keys a
 * Changed: in the notification email, the direct debit mandate and the signature now sit in a bordered box headed by their title, as in the PDF, instead of ending with an "End of …" line.
 * Changed: "Hide label" now also hides a field's label in the notification email and the PDF, for every field type and inside groups.
 * Fixed: Every signing and agreement time (signature, direct debit mandate, Consent, GDPR), and the creation time in the PDF's metadata block, is now written the same way: the date as the site writes dates, then the time, both in UTC. If the site's date format leaves out the year, the month or the day, the date is written as year-month-day instead, so every record names its day.
-* Changed: answers are recorded exactly as typed, only the spaces around them trimmed. Before, `<…>` and codes such as `%AB` were removed ("a<b and c>d" arrived as "ad"). What can't be kept as typed is refused at its field instead: invisible characters, line breaks outside a text area, HTML character references and, in forms with a PDF, characters the PDF can't show.
+* Changed: answers are recorded exactly as typed, only the spaces around them trimmed. Before, `<…>` and codes such as `%AB` were removed (`a<b and c>d` arrived as `ad`). What can't be kept as typed is refused at its field instead: invisible characters, line breaks outside a text area, HTML character references and, in forms with a PDF, characters the PDF can't show.
 * Fixed: in the form builder, a field group, and a field inside a group, did not show the icon for conditions after its label.
 * Fixed: in the form builder, a field dragged past the edge of the field list could only be dropped where the list had ended before it scrolled.
 * Fixed: an HTML block left a larger gap below it in the notification email than other fields.

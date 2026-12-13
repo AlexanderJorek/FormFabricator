@@ -38,6 +38,7 @@ suite; on macOS and Linux, point `WP_TESTS_DB_*` at a database (see [Integration
 | Security linter | `vendor/bin/phpcs --standard=.phpcs-security.xml` |
 | WordPress.org's review checks (escaping, nonces, sanitizing) | `vendor/bin/phpcs --standard=.phpcs-review.xml` |
 | WordPress.org's Plugin Check on the last build | `php tools/plugincheck.php` |
+| Dependency and tool updates, known vulnerabilities | `php tools/updates.php` |
 | Regenerate the `.pot` | `php languages/make-pot.php` |
 | Check the `.pot` is up to date | `php languages/make-pot.php --check` |
 | Compile a `.po` to `.mo` | `php languages/compile-mo.php languages/formfabricator-de_DE.po` |
@@ -45,6 +46,28 @@ suite; on macOS and Linux, point `WP_TESTS_DB_*` at a database (see [Integration
 | Offline release build | `build -SkipAudit`, `./build.sh --skip-audit`, or `php tools/build.php --skip-audit` |
 | Publish the last build on WordPress.org | menu item 4 of `build`/`./build.sh`, or `php tools/svn-release.php` (`--dry-run` only prepares) |
 | Make the plugin page's images again (icon, banner, screenshots) | `php tools/page-assets.php` |
+
+### Dependency updates
+
+`php tools/updates.php` lists newer versions of everything pinned here, and known vulnerabilities in the Composer and
+npm packages, dev ones included. The release build runs it first and prints the list as its last lines, whether the
+build passed or failed; CI shows it as warnings on the run's page.
+
+- **It never fails a build**: a package published an hour ago must not stop a release. A vulnerability in a package that
+  ships does, through the build's `composer audit` gate. What couldn't be reached is listed as unchecked. An offline
+  build skips it.
+- **An update that can't be taken yet** goes into `heldUpdates` in `tools/build-config.php`, with the first version the
+  reason applies to. It is then listed apart; anything below that version still shows.
+- **It asks the npm registry itself**: `npm outdated` leaves out releases the local Node.js is too old for.
+
+| What | How to update it |
+|---|---|
+| Composer packages | `composer update` |
+| npm packages | `npm install -D <package>@latest` (`--save-exact` for Playwright and ALTCHA), then `npm audit fix` |
+| ALTCHA | the npm package and `vendor/altcha/` together, with its VERSION file and THIRD-PARTY-NOTICES.txt; read its changelog for new defaults |
+| Font Awesome | `assets/vendor/fontawesome/` as its VERSION file describes, `Assets::FONT_AWESOME_VERSION`, THIRD-PARTY-NOTICES.txt |
+| WP-CLI, Plugin Check, MariaDB | version and SHA-256 together (`tools/plugincheck-lib.php`, `tools/testdb.php`) |
+| GitHub Actions | the commit and the release in the comment behind it (`.github/workflows/tests.yml`) |
 
 ### Releasing on WordPress.org
 
@@ -759,9 +782,9 @@ The admin scripts load in `support/admin-page.js` with what WordPress hands them
 
 #### jsdom quirks
 
-- jsdom lacks `CSS.escape()`. `support/page.js` supplies the spec algorithm only when it is missing.
 - Browser APIs jsdom doesn't have (canvas drawing, layout) are out of reach here and belong to the [E2E suite](#e2e-suite).
-- front.js boots on `DOMContentLoaded`, which jsdom fires *after* `loadPage()` returns. A test that needs the booted
+- front.js boots on `DOMContentLoaded`, which jsdom fires *after* `loadPage()` returns. Until then `loadPage()` makes the
+  document read as still loading, as it does for a page's footer scripts. A test that needs the booted
   page (whole forms from `fixture.forms`) awaits it first; see `open()` in `form-flow.test.js`.
 
 ### E2E suite

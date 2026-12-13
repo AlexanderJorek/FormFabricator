@@ -9,7 +9,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const { fixture, cssEscape } = require('./page');
+const { fixture } = require('./page');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const script = (name) => fs.readFileSync(path.join(ROOT, 'assets', 'js', name), 'utf8');
@@ -33,12 +33,6 @@ function adminWindow(bodyHtml, server) {
         virtualConsole,
     });
     const w = dom.window;
-    if (!w.CSS) {
-        w.CSS = {};
-    }
-    if (typeof w.CSS.escape !== 'function') {
-        w.CSS.escape = cssEscape;
-    }
     // Layout APIs jsdom does not have: scrolling does nothing here.
     w.Element.prototype.scrollIntoView = function () {};
     Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true });

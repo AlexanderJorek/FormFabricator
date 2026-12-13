@@ -1,16 +1,17 @@
 <?php
 
 /**
- * The release build: runs the quick release gates (lint, unit, perf, JS, audit), then builds a clean, WordPress.org-ready
- * copy of the plugin into build/formfabricator/, zips it to build/formfabricator.zip, verifies the archive, runs the slow
+ * The release build: looks for dependency updates (tools/updates-lib.php; listed at the end, never a failure), runs the
+ * quick release gates (lint, unit, perf, JS, audit), then builds a clean, WordPress.org-ready copy of the plugin into
+ * build/formfabricator/, zips it to build/formfabricator.zip, verifies the archive, runs the slow
  * suites at the same time (the integration suite as a single site and as a network, and against the plugin unpacked
  * from the zip its "package" group, the E2E suite and WordPress.org's Plugin Check), and writes a CycloneDX SBOM next to the zip. Production dependencies go into the staged copy only; the working tree's vendor/ is never
  * touched. Runs on Windows, macOS and Linux; build.cmd and build.sh start it.
  *
  * Usage:
  *   php tools/build.php                full release build
- *   php tools/build.php --skip-audit   offline: no composer audit, and no test database download (the integration
- *                                      suite is skipped with a warning when none is set up yet)
+ *   php tools/build.php --skip-audit   offline: no update check, no composer audit, and no test database download (the
+ *                                      integration suite is skipped with a warning when none is set up yet)
  *   php tools/build.php --setup        install the working tree's dev dependencies and the test database, then stop:
  *                                      the first thing to run on a fresh clone, and the way to catch vendor/ up after
  *                                      a pull that changed composer.lock
@@ -49,6 +50,7 @@ if (!extension_loaded('zip')) {
 require __DIR__ . '/build-lib.php';
 require __DIR__ . '/testdb.php';
 require __DIR__ . '/plugincheck-lib.php';
+require __DIR__ . '/updates-lib.php';
 
 $fabbuildArgs = array_map('strtolower', array_slice($argv, 1));
 $skipAudit    = (bool) array_intersect($fabbuildArgs, ['--skip-audit', '-skipaudit']);
@@ -64,23 +66,31 @@ $buildDir = $root . '/build';
 $stageDir = $buildDir . '/formfabricator';
 $zipPath  = $buildDir . '/formfabricator.zip';
 $config   = require __DIR__ . '/build-config.php';
+$updates  = null;
+$exitCode = 0;
 
 try {
-    fabbuildMain($root, $buildDir, $stageDir, $zipPath, $config, $skipAudit, $setupOnly);
+    fabbuildMain($root, $buildDir, $stageDir, $zipPath, $config, $skipAudit, $setupOnly, $updates);
 } catch (RuntimeException $e) {
     if ($e->getCode() !== FABBUILD_FAILED) {
         fwrite(STDERR, (string) $e . PHP_EOL);
     }
-    exit(1);
+    $exitCode = 1;
 }
-exit(0);
+// Last, whether the build passed or failed, so the list is what stays on the screen.
+if ($updates !== null) {
+    fabbuildSay('');
+    fabupdPrint($updates);
+}
+exit($exitCode === 0 ? 0 : 1);
 
 /**
  * The whole build, in order: dev dependencies, release gates, staging, archive, verification, SBOM.
  *
- * @param array $config tools/build-config.php.
+ * @param array      $config  tools/build-config.php.
+ * @param array|null $updates Set to what the update check found (fabupdCheck()), unless the build is offline.
  */
-function fabbuildMain(string $root, string $buildDir, string $stageDir, string $zipPath, array $config, bool $skipAudit, bool $setupOnly): void
+function fabbuildMain(string $root, string $buildDir, string $stageDir, string $zipPath, array $config, bool $skipAudit, bool $setupOnly, ?array &$updates): void
 {
     fabbuildRequireTools();
     if ($setupOnly) {
@@ -108,6 +118,14 @@ function fabbuildMain(string $root, string $buildDir, string $stageDir, string $
         return;
     }
     fabbuildEnsureDevDependencies($root);
+    if ($skipAudit) {
+        fabbuildSay('Update check skipped (--skip-audit)', 'yellow');
+    } else {
+        fabbuildSay('Checking for dependency updates (listed at the end) ... ', 'cyan', false);
+        $started = microtime(true);
+        $updates = fabupdCheck($root, $config);
+        fabbuildSay('ok (' . fabbuildDuration($started) . ')', 'green');
+    }
     fabbuildGates($root, $skipAudit);
 
     fabbuildSay('Cleaning previous build...', 'cyan');
@@ -141,7 +159,7 @@ function fabbuildRequireTools(): void
 {
     $tools = [
         'composer' => 'Install Composer from https://getcomposer.org/download/, then open a new shell so PATH is picked up.',
-        'npm'      => 'Install Node.js 22.13 or newer (it includes npm) from https://nodejs.org/ -- the JS test suite (tests/js/) is a release gate.',
+        'npm'      => 'Install Node.js 24.15 or newer (it includes npm) from https://nodejs.org/ -- the JS test suite (tests/js/) is a release gate.',
     ];
     foreach ($tools as $tool => $hint) {
         if (!fabbuildHasTool($tool)) {

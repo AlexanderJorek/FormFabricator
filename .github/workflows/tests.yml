@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           extensions: gd, fileinfo, mbstring
@@ -34,6 +34,9 @@ jobs:
         run: vendor/bin/phpcs -q -n --standard=.phpcs-security.xml
       - name: Translation template is current (languages/formfabricator.pot)
         run: php languages/make-pot.php --check
+      # Newer versions and known vulnerabilities, as warnings on the run's page; never fails the job.
+      - name: Dependency updates
+        run: php tools/updates.php
 
   phpunit:
     name: PHP unit and performance tests (PHP ${{ matrix.php }})
@@ -45,7 +48,7 @@ jobs:
         php: ['8.1', '8.2', '8.3', '8.4']
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           # intl, as most hosts have it: its Normalizer changes how the PDF check reads text. A local run without it
@@ -82,7 +85,7 @@ jobs:
       WP_MULTISITE: ${{ matrix.site == 'multisite' && '1' || '0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: ${{ matrix.php }}
           extensions: gd, fileinfo, mbstring, openssl, zlib, mysqli, intl
@@ -103,12 +106,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # PHP writes the fixture the JS suite runs against (tests/js/build-fixture.php).
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           extensions: gd, fileinfo, mbstring
           coverage: none
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -121,9 +124,9 @@ jobs:
 
   e2e:
     name: Browser tests (Chromium, Firefox, WebKit)
-    # Pinned: Playwright builds its WebKit for named Ubuntu releases, and the one ubuntu-latest moved to (26.04) has
-    # none yet, so WebKit can't start there (libicudata.so.74 missing). Move on once a Playwright release supports it.
-    runs-on: ubuntu-24.04
+    # Pinned: Playwright builds its WebKit for named Ubuntu releases, and ubuntu-latest can move to one it has no build
+    # for yet, where WebKit can't start. Move on once the Playwright release in package.json supports the next one.
+    runs-on: ubuntu-26.04
     # A stalled step fails the job instead of holding the runner for GitHub's six-hour limit.
     timeout-minutes: 40
     services:
@@ -142,12 +145,12 @@ jobs:
       WP_TESTS_DB_HOST: 127.0.0.1:3306
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.3'
           extensions: gd, fileinfo, mbstring, openssl, zlib, mysqli, intl
           coverage: none
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           cache: npm

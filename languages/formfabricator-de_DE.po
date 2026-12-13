@@ -1490,11 +1490,11 @@ msgstr "Ukraine"
 #: includes/Admin/FormList.php:90
 #: includes/Admin/FormList.php:103
 msgid "FormFabricator Form List"
-msgstr "FormFabricator Formular Liste"
+msgstr "FormFabricator Formularliste"
 
 #: includes/Admin/FormList.php:104
 msgid "Form List"
-msgstr "Formular Liste"
+msgstr "Formularliste"
 
 #: includes/Admin/FormList.php:127
 #: includes/Admin/FormList.php:259
@@ -1635,7 +1635,7 @@ msgstr "Schließen"
 #: includes/Admin/FormList.php:509
 #: includes/Admin/FormList.php:540
 msgid "Nonce verification failed."
-msgstr "Nonce-Pruefung fehlgeschlagen."
+msgstr "Nonce-Prüfung fehlgeschlagen."
 
 #: includes/Admin/FormList.php:291
 msgid "The form could not be deleted."
@@ -1770,7 +1770,7 @@ msgstr[1] "%d Formulare"
 
 #: includes/Admin/FormSelectList.php:326
 msgid "Too many items."
-msgstr "Zu viele Eintraege."
+msgstr "Zu viele Einträge."
 
 #: includes/Admin/FormSelectList.php:333
 msgid "Save failed."
@@ -2582,7 +2582,7 @@ msgstr "Unzureichende Berechtigungen."
 
 #: includes/Admin/PDFLayoutEditor.php:747
 msgid "Security check failed. Please reload and try again."
-msgstr "Sicherheitspruefung fehlgeschlagen. Bitte laden Sie die Seite neu und versuchen Sie es erneut."
+msgstr "Sicherheitsprüfung fehlgeschlagen. Bitte laden Sie die Seite neu und versuchen Sie es erneut."
 
 #: includes/Admin/PDFLayoutEditor.php:755
 msgid "The PDF layout was changed elsewhere since this page loaded. Please reload and try again."
@@ -3155,7 +3155,7 @@ msgstr "Nicht erlaubt"
 
 #: includes/Admin/VerificationPage.php:61
 msgid "Please wait before verifying another PDF."
-msgstr "Bitte warten Sie, bevor Sie ein weiteres PDF pruefen."
+msgstr "Bitte warten Sie, bevor Sie ein weiteres PDF prüfen."
 
 #: includes/Admin/VerificationPage.php:71
 msgid "Invalid input: missing token"
@@ -3183,11 +3183,11 @@ msgstr "PDF zu groß (%1$s MB). Die Prüfung ist auf %2$d MB begrenzt."
 #: includes/Admin/VerificationPage.php:151
 #, php-format
 msgid "This PDF needs about %1$d MB to verify, more than this site's %2$d MB budget. Raise it with FABRICATOR_MEMORY_BUDGET_MB in wp-config.php."
-msgstr "Dieses PDF benoetigt zur Pruefung etwa %1$d MB und damit mehr als das Budget dieser Website von %2$d MB. Erhoehen Sie es mit FABRICATOR_MEMORY_BUDGET_MB in wp-config.php."
+msgstr "Dieses PDF benötigt zur Prüfung etwa %1$d MB und damit mehr als das Budget dieser Website von %2$d MB. Erhöhen Sie es mit FABRICATOR_MEMORY_BUDGET_MB in wp-config.php."
 
 #: includes/Admin/VerificationPage.php:155
 msgid "Server busy verifying other PDFs right now."
-msgstr "Der Server prueft derzeit andere PDFs."
+msgstr "Der Server prüft derzeit andere PDFs."
 
 #: includes/Admin/VerificationPage.php:451
 msgid "FormFabricator Verification"
@@ -3200,7 +3200,7 @@ msgstr "PDF-Prüfung"
 
 #: includes/Admin/VerificationPage.php:494
 msgid "Security check failed"
-msgstr "Sicherheitspruefung fehlgeschlagen"
+msgstr "Sicherheitsprüfung fehlgeschlagen"
 
 #. translators: %d: maximum number of files accepted per upload.
 #: includes/Admin/VerificationPage.php:532
@@ -3759,7 +3759,7 @@ msgstr "Filter:"
 #: includes/Admin/VerificationPage.php:3033
 #: includes/Admin/VerificationPage.php:5016
 msgid "Width x Height:"
-msgstr "Breite x Hoehe:"
+msgstr "Breite x Höhe:"
 
 #: includes/Admin/VerificationPage.php:3034
 msgid "BitsPerComponent:"
@@ -3772,7 +3772,7 @@ msgstr "Farbraum:"
 
 #: includes/Admin/VerificationPage.php:3036
 msgid "Channels:"
-msgstr "Kanaele:"
+msgstr "Kanäle:"
 
 #: includes/Admin/VerificationPage.php:3037
 msgid "ImageMask:"
@@ -3792,7 +3792,7 @@ msgstr "k. A."
 
 #: includes/Admin/VerificationPage.php:3042
 msgid "Decoded size:"
-msgstr "Dekodierte Groesse:"
+msgstr "Dekodierte Größe:"
 
 #. translators: %s: PDF colour space name the palette is based on, e.g. DeviceCMYK.
 #: includes/Admin/VerificationPage.php:3092
@@ -4000,7 +4000,7 @@ msgstr "Diese Datei ist beschädigt oder unvollständig, ihr Inhalt konnte daher
 
 #: includes/Admin/VerificationPage.php:4204
 msgid "PDF parsing took too long and was stopped for safety. Please try a smaller or simpler PDF."
-msgstr "Die PDF-Analyse hat zu lange gedauert und wurde aus Sicherheitsgruenden abgebrochen. Bitte versuchen Sie es mit einem kleineren oder einfacheren PDF."
+msgstr "Die PDF-Analyse hat zu lange gedauert und wurde aus Sicherheitsgründen abgebrochen. Bitte versuchen Sie es mit einem kleineren oder einfacheren PDF."
 
 #: includes/Admin/VerificationPage.php:4206
 msgid "No FormFabricator seal found. Please only upload original documents."
@@ -5839,7 +5839,7 @@ msgstr "\"%s\" konnte nicht hochgeladen werden. Bitte erneut versuchen."
 
 #: includes/Fields/UploadField.php:344
 msgid "Only one file may be uploaded for this field."
-msgstr "Fuer dieses Feld darf nur eine Datei hochgeladen werden."
+msgstr "Für dieses Feld darf nur eine Datei hochgeladen werden."
 
 #. translators: %d: maximum number of files allowed.
 #: includes/Fields/UploadField.php:347
@@ -5936,7 +5936,7 @@ msgstr "Website"
 #: includes/Fields/WebsiteField.php:113
 #: includes/Utils/Assets.php:196
 msgid "Please enter a valid URL (e.g. https://example.com)."
-msgstr "Bitte geben Sie eine gültige URL ein (z.B. https://beispiel.de)."
+msgstr "Bitte geben Sie eine gültige URL ein (z. B. https://example.com)."
 
 #: includes/Fields/WebsiteField.php:142
 msgid "Validate URL format"

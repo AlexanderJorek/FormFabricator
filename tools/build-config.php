@@ -12,6 +12,7 @@
  *     keepFonts: string[],
  *     vendorExclude: string[],
  *     reviewExceptions: array<int, array{file: string, sniff: string, code: string, reason: string}>,
+ *     heldUpdates: array<string, array{from: string, reason: string}>,
  *     svn: array{url: string, username: string}
  * }
  */
@@ -94,6 +95,20 @@ return [
             'sniff'  => 'FormFabricatorReview.Security.LateEscape.BuiltWrongContext',
             'code'   => 'esc_attr($fabricator_logo_path)',
             'reason' => 'The PDF template\'s logo, as the header image above.',
+        ],
+    ],
+
+    // Updates the update check (tools/updates-lib.php) lists apart, each with why it can't be taken yet: the package, and
+    // the first version the reason applies to. Anything below that version still shows as an update. Remove an entry
+    // when its reason is gone.
+    'heldUpdates' => [
+        'squizlabs/php_codesniffer' => [
+            'from'   => '4.0.0',
+            'reason' => 'the WordPress Coding Standards (wp-coding-standards/wpcs 3.x) need PHP_CodeSniffer 3.',
+        ],
+        'yoast/phpunit-polyfills' => [
+            'from'   => '3.0.0',
+            'reason' => '2.x is the last line that supports PHPUnit 10, which PHP 8.1 needs.',
         ],
     ],
 

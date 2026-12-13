@@ -10,7 +10,14 @@ window.FabricatorFieldInits['captcha'] = function (root) {
         if (!i18n) return;
         i18n.set(widget.getAttribute('language') || 'fabricator', Object.assign({}, i18n.get('en') || {}, strings));
     }
+    /* For a failed request the widget would show the request's own message, in English. Without one it shows the
+       field's translated "error" text. It can be told once it has started, which its "load" event says. */
+    function translateErrors(widget) {
+        if (typeof widget.configure === 'function') widget.configure({ formatError: function () { return null; } });
+    }
     root.querySelectorAll('altcha-widget[data-strings]').forEach(function (widget) {
+        translateErrors(widget);
+        widget.addEventListener('load', function () { translateErrors(widget); });
         if (window.$altcha) {
             register(widget);
         } else if (window.customElements) {

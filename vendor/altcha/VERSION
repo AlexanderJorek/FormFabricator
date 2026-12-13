@@ -1,16 +1,16 @@
-altcha 3.3.0
+altcha 3.9.0
 Source: https://www.npmjs.com/package/altcha (npm registry, published by the ALTCHA project, BAU Software s.r.o.)
 License: MIT (LICENSE.txt, copied unchanged from the package)
 Build: dist/main/altcha.min.js, copied here unchanged: the widget as an ES module, with the SHA and PBKDF2 proof-of-work
 workers built in. It is loaded as a script module (wp_enqueue_script_module()), only on pages with an ALTCHA field.
-Vendored: 2026-10-05
-Fetched via: npm pack altcha@3.3.0 (verified against the npm registry's published integrity hash by npm itself during
+Vendored: 2026-12-13
+Fetched via: npm pack altcha@3.9.0 (verified against the npm registry's published integrity hash by npm itself during
 download)
-Tarball integrity: sha512-olIeb1A5K2wzbFSxV3qgeknygbdJt7qmzCfAZn704PWsE9iGrfc/oTw1FfiESjsvaJf8Uk6elJX8opKq5u7dTw==
+Tarball integrity: sha512-j/EvSmQeMIdpi3PQEjtZ0mwyJ6ambk4BtITCLwHJ6vgdBFFIQ9Z7Y6O0ga2yk7kOeseoz8E6TEgCrrb7Bu2pUA==
 
 SHA-256 of every file in this folder except VERSION. tools/build.php refuses to package when a file is missing from
 this list, or its hash differs. They equal the hashes of dist/main/altcha.min.js and LICENSE.txt in the npm package:
-  fc27a83dcd98a3d8acf6d70fbe4643dcbee512abfb98886edd8ed045350ad829  altcha.min.js
+  7aafa044426e37fb7d57d59336e0d80d490b31eaa3c18263cf5a85cafedecd95  altcha.min.js
   bee1fb9d9c97d42c12c22332c5250f2fb1ef5c2321f6f82beb23e3b77be50a29  LICENSE.txt
 
 Files intentionally NOT vendored: the per-language files (dist/i18n/), since the plugin hands the widget its own

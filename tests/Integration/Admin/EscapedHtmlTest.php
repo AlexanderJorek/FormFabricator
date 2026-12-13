@@ -34,7 +34,8 @@ final class EscapedHtmlTest extends AjaxTestCase
     }
 
     /**
-     * $html as a DOM serializes it, so quoting and entity spelling don't count as differences.
+     * $html as a DOM serializes it, each element's attributes sorted by name, so quoting, entity spelling and attribute
+     * order (wp_kses() may change all three) don't count as differences.
      */
     private static function dom(string $html): string
     {
@@ -42,6 +43,17 @@ final class EscapedHtmlTest extends AjaxTestCase
         libxml_use_internal_errors(true);
         $doc->loadHTML('<?xml encoding="UTF-8"><body>' . $html . '</body>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
+        foreach ($doc->getElementsByTagName('*') as $element) {
+            $attributes = [];
+            foreach ($element->attributes as $attribute) {
+                $attributes[$attribute->name] = $attribute->value;
+            }
+            ksort($attributes);
+            foreach ($attributes as $name => $value) {
+                $element->removeAttribute($name);
+                $element->setAttribute($name, $value);
+            }
+        }
         return (string) $doc->saveHTML();
     }
 }

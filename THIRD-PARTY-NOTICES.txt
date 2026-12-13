@@ -39,10 +39,10 @@ site itself, and the site checks the answer (no third-party service):
 
 | Library              | Version | License | Purpose                          |
 |----------------------|---------|---------|----------------------------------|
-| ALTCHA               | 3.3.0   | MIT     | Self-hosted proof-of-work CAPTCHA widget |
+| ALTCHA               | 3.9.0   | MIT     | Self-hosted proof-of-work CAPTCHA widget |
 
 The exact file and provenance are recorded in `vendor/altcha/VERSION` (altcha
-3.3.0, `dist/main/altcha.min.js`, unmodified), with the full MIT license text in
+3.9.0, `dist/main/altcha.min.js`, unmodified), with the full MIT license text in
 `vendor/altcha/LICENSE.txt`. MIT is GPL-compatible.
 
 FormFabricator also bundles Font Awesome Free under `assets/vendor/fontawesome/`
@@ -51,7 +51,7 @@ icons:
 
 | Library              | Version | License                          | Purpose            |
 |----------------------|---------|-----------------------------------|--------------------|
-| Font Awesome Free    | 6.5.2   | CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code) | Admin-UI iconography |
+| Font Awesome Free    | 7.3.1   | CC BY 4.0 (icons) / SIL OFL 1.1 (fonts) / MIT (code) | Admin-UI iconography |
 
 Font Awesome Free's full license text is included at
 `assets/vendor/fontawesome/LICENSE.txt`. All three of its constituent
