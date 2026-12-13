@@ -137,6 +137,7 @@ Deactivating keeps everything. Deleting removes all forms, settings, seal keys a
 * Changed: updated the bundled PDF libraries (mPDF 8.3.2, FPDI 2.6.11) and the icons in the admin area (Font Awesome 7.3.1).
 * Fixed: on phones, the form editor's Save button lay outside the screen and the form's name could not be edited; the preview opened at desktop width, and admin notices covered "Add Field".
 * Fixed: on phones and tablets, the lists of forms and form selections cut off their buttons and broke shortcodes into a column of letters, and a form selection's label and description had no room to type.
+* Fixed: on touch screens, reordering a form selection's forms or a field's options could lose the dragged row, when the screen scrolled or a second finger touched it.
 * Fixed: the PDF header editor fits a phone's screen, and its elements can be moved and resized by touch. The PDF Verification page shows long file names and hashes in full there.
 * Fixed: in forms on phones, the parts of a Name field fill the width, and a form selection or an Upload field's list of file types no longer makes the page wider than the screen.
 

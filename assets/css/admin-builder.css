@@ -1146,6 +1146,7 @@
     color: var(--fabricator-border);
     font-size: 12px;
     cursor: grab;
+    touch-action: none; /* a finger on the handle drags the row instead of scrolling the panel */
     user-select: none;
     line-height: 1;
     flex-shrink: 0;

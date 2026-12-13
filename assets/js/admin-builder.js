@@ -26,13 +26,19 @@ var NO_GROUP_TYPES = ['group', 'pagebreak', 'page-header'];
 
 function makeSortable(list, handleSel, rowSel, onReorder) {
     /* Listeners are on document, not list/item: item goes position:fixed and can move anywhere during drag. */
+    /* One drag at a time, and only the pointer that started it moves and ends it: another finger may touch the screen
+       meanwhile. */
+    var dragging = false;
     list.addEventListener('pointerdown', function (e) {
+        if (dragging) { return; }
         var handle = e.target.closest(handleSel);
         if (!handle) { return; }
         var item = handle.closest(rowSel);
         if (!item || !list.contains(item)) { return; }
 
         e.preventDefault();
+        dragging = true;
+        var pid = e.pointerId;
         var rect = item.getBoundingClientRect();
         var offY = e.clientY - rect.top;
 
@@ -56,6 +62,7 @@ function makeSortable(list, handleSel, rowSel, onReorder) {
         });
 
         function onMove(ev) {
+            if (ev.pointerId !== pid) { return; }
             item.style.top = (ev.clientY - offY) + 'px';
             var before = null;
             for (var i = 0; i < sortMids.length; i++) {
@@ -67,9 +74,13 @@ function makeSortable(list, handleSel, rowSel, onReorder) {
             } catch (err) { /* stale node ref — skip this frame */ }
         }
 
-        function onUp() {
+        /* pointercancel too: a touch drag the browser takes over (scroll, gesture) fires no pointerup. */
+        function onUp(ev) {
+            if (ev.pointerId !== pid) { return; }
+            dragging = false;
             document.removeEventListener('pointermove', onMove);
             document.removeEventListener('pointerup', onUp);
+            document.removeEventListener('pointercancel', onUp);
             item.style.cssText = '';
             try {
                 ph.replaceWith(item);
@@ -83,6 +94,7 @@ function makeSortable(list, handleSel, rowSel, onReorder) {
 
         document.addEventListener('pointermove', onMove);
         document.addEventListener('pointerup', onUp);
+        document.addEventListener('pointercancel', onUp);
     });
 }
 

@@ -18,6 +18,7 @@
 .fabricator-name-sub--prefix .fabricator-input { width: 100%; }
 @media (max-width: 600px) {
     .fabricator-name-group { flex-direction: column; align-items: stretch; }
+    .fabricator-name-sub--prefix { width: auto; }
 }
 /* The salutation's dropdown (NameField.js), drawn like the form's other dropdowns. */
 select.fabricator-input.fabricator-name-prefix-native {

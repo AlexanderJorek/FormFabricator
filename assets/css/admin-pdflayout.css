@@ -536,6 +536,11 @@
     .fabricator-hb-toolbar > div { display: none; }
 }
 
+@media (max-width: 600px) {
+    /* WordPress's admin bar scrolls away with the page here, so the builder covers the whole screen, bar included. */
+    .fabricator-hb-modal { top: 0; z-index: 100000; }
+}
+
 @media (pointer: coarse) {
     /* A fingertip's reach around each resize handle, outwards only: the inside of a small element stays free for
        moving it. */

@@ -108,4 +108,11 @@ function type(page, input, value) {
     input.dispatchEvent(new page.window.Event('input', { bubbles: true }));
 }
 
-module.exports = { adminWindow, loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type, script, attr };
+/** Sends a pointer event of the finger `id` at (x, y). */
+function pointer(page, target, kind, id, x, y) {
+    const event = new page.window.MouseEvent(kind, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.defineProperty(event, 'pointerId', { value: id });
+    target.dispatchEvent(event);
+}
+
+module.exports = { pointer, adminWindow, loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type, script, attr };

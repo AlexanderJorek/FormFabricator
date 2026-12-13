@@ -11,7 +11,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./support/page');
-const { adminWindow, settle, until, script, type } = require('./support/admin-page');
+const { adminWindow, settle, until, script, type, pointer } = require('./support/admin-page');
 
 const DATA = fixture.admin.pdfLayoutPage.data;
 const I18N = fixture.admin.pdfLayoutPage.i18n;
@@ -70,11 +70,7 @@ test('the preview dates the sample as the PDF does: the signing-time format in t
 test('header builder: only the finger that started a drag moves the element and ends the drag', async () => {
     const page = await loadLayout();
     const doc = page.document;
-    const pointer = (target, kind, id, x) => {
-        const event = new page.window.MouseEvent(kind, { bubbles: true, cancelable: true, clientX: x, clientY: 0 });
-        Object.defineProperty(event, 'pointerId', { value: id });
-        target.dispatchEvent(event);
-    };
+    const finger = (target, kind, id, x) => pointer(page, target, kind, id, x, 0);
     const column = () => Number(doc.querySelector('#fabricator-hb-props input[data-p="x"]').value);
 
     doc.querySelector('.fabricator-hb-open-btn').click();
@@ -83,22 +79,24 @@ test('header builder: only the finger that started a drag moves the element and 
     const added = Array.from(doc.querySelectorAll('.fabricator-hb-el')).pop();
     const east = added.querySelector('.fabricator-hb-handle--e');
     const full = Number(doc.querySelector('#fabricator-hb-props input[data-p="w"]').value);
-    pointer(east, 'pointerdown', 1, 0);
-    pointer(doc, 'pointermove', 1, (10 - full) * 15);
-    pointer(doc, 'pointerup', 1, (10 - full) * 15);
+    finger(east, 'pointerdown', 1, 0);
+    finger(doc, 'pointermove', 1, (10 - full) * 15);
+    finger(doc, 'pointerup', 1, (10 - full) * 15);
     assert.equal(column(), 0);
 
-    pointer(doc.querySelector('.fabricator-hb-el--selected'), 'pointerdown', 1, 0);
-    pointer(doc, 'pointermove', 1, 45);
+    finger(doc.querySelector('.fabricator-hb-el--selected'), 'pointerdown', 1, 0);
+    finger(doc, 'pointermove', 1, 45);
     assert.equal(column(), 3);
-    pointer(doc, 'pointermove', 2, 300);
+    finger(doc, 'pointermove', 2, 300);
     assert.equal(column(), 3, 'another finger doesn\'t move it');
-    pointer(doc, 'pointerup', 2, 300);
-    pointer(doc, 'pointercancel', 2, 300);
-    pointer(doc, 'pointermove', 1, 75);
+    finger(doc.getElementById('fabricator-hb-canvas'), 'pointerdown', 2, 300);
+    assert.ok(doc.querySelector('.fabricator-hb-el--selected'), 'nor deselects it on the empty canvas');
+    finger(doc, 'pointerup', 2, 300);
+    finger(doc, 'pointercancel', 2, 300);
+    finger(doc, 'pointermove', 1, 75);
     assert.equal(column(), 5, 'nor does lifting it end the drag');
-    pointer(doc, 'pointerup', 1, 75);
-    pointer(doc, 'pointermove', 1, 150);
+    finger(doc, 'pointerup', 1, 75);
+    finger(doc, 'pointermove', 1, 150);
     assert.equal(column(), 5, 'the drag is over');
     assert.deepEqual(page.errors, []);
 });

@@ -119,6 +119,17 @@ test('PDF header builder: an element is resized and moved on the scaled canvas',
     expect(Math.abs(await value('x') - columns / 4)).toBeLessThanOrEqual(1);
 });
 
+test('PDF header builder: it covers the whole screen once the page is scrolled', async ({ page }) => {
+    await page.goto(ADMIN + '-pdf-layout');
+    // Opened by script: a click would scroll the button into view first. The admin bar scrolls away with the page.
+    await page.evaluate(() => {
+        window.scrollTo(0, 400);
+        document.querySelector('.fabricator-hb-open-btn').click();
+    });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+    expect(await page.evaluate(() => !!document.elementFromPoint(180, 10).closest('#fabricator-hb-modal'))).toBe(true);
+});
+
 test.describe('on a touch screen', () => {
     test.use({ hasTouch: true });
 
@@ -144,7 +155,7 @@ test.describe('on a touch screen', () => {
 
 test('a form: the parts of a name fill the width, and a list of file types doesn\'t widen the page', async ({ page }) => {
     const form = formOnPage({ fields: [
-        { id: 'who', type: 'name', label: 'Name', expanded: true, fname_enabled: true, lname_enabled: true },
+        { id: 'who', type: 'name', label: 'Name', expanded: true, prefix_enabled: true, fname_enabled: true, lname_enabled: true },
         { id: 'file', type: 'upload', label: 'File' },
     ] });
     await page.setViewportSize({ width: 320, height: 640 });
@@ -152,6 +163,7 @@ test('a form: the parts of a name fill the width, and a list of file types doesn
     const field = await page.locator('[data-field-id="who"]').boundingBox();
     const first = await page.locator('[name="who[fname]"]').boundingBox();
     expect(first.width).toBeGreaterThan(field.width - 4);
+    expect((await page.locator('.fabricator-name-sub--prefix').boundingBox()).width).toBeGreaterThan(field.width - 4);
     // The form, not the page: the admin bar above it is WordPress's.
     expect(await page.locator('.fabricator-form-wrap').evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });

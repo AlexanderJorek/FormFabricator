@@ -667,7 +667,7 @@
     /* click canvas background → deselect */
     if(hbCanvas){
         hbCanvas.addEventListener('pointerdown', function(e){
-            if(e.target===hbCanvas){ hbSel=null; hbRender(); hbRenderProps(); }
+            if(e.target===hbCanvas && !hbDrag){ hbSel=null; hbRender(); hbRenderProps(); }
         });
     }
 

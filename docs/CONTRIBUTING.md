@@ -591,6 +591,9 @@ and in which version belong in the commit message, not in the code.
 
 - Files in `assets/js/` are served directly. There is no build step unless one is explicitly added.
 - Prefer a lightweight JS solution over a heavy framework.
+- **A drag follows only the pointer that started it.** A pointer-event drag remembers its `pointerId`, ignores every
+  other pointer until it ends, ends on `pointercancel` as on `pointerup`, and its handle has `touch-action: none`: a
+  second finger or a scroll otherwise leaves the dragged row outside its list. Each one has a two-finger test.
 
 ### Design decisions
 
