@@ -246,8 +246,8 @@ function fabupdNpmAdvisories(array $audit): array
 }
 
 /**
- * Splits what was found into updates to take and those held back. A hold covers its "from" version and everything above,
- * so an update below it still shows.
+ * Splits what was found into updates to take and those held back. A hold covers its "from" version and everything above;
+ * an update below it shows if it is in $found, which names only the newest release of anything but a Composer package.
  *
  * @param array<int, array{name: string, have: string, latest: string, where: string}> $found
  * @param array<string, array{from: string, reason: string}>                           $holds

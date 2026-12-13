@@ -282,5 +282,8 @@ Deactivating keeps everything. Deleting removes all forms, settings, seal keys a
 
 == Upgrade Notice ==
 
+= 1.1.3 =
+Security update: a crafted PDF could overload the server through the PDF Verification page. Also makes the admin screens and forms usable on phones.
+
 = 1.1.2 =
 Answers can no longer contain "<", ">" or percent codes such as "%20"; the form says so at the field. A pasted web address is shown with its characters instead of percent codes.

@@ -99,8 +99,9 @@ return [
     ],
 
     // Updates the update check (tools/updates-lib.php) lists apart, each with why it can't be taken yet: the package, and
-    // the first version the reason applies to. Anything below that version still shows as an update. Remove an entry
-    // when its reason is gone.
+    // the first version the reason applies to. Remove an entry when its reason is gone. A Composer package's minor
+    // updates still show beside a held major one. Of everything else the check sees only the newest release, so a hold
+    // also hides the releases below it.
     'heldUpdates' => [
         'squizlabs/php_codesniffer' => [
             'from'   => '4.0.0',

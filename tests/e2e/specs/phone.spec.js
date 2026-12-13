@@ -119,6 +119,29 @@ test('PDF header builder: an element is resized and moved on the scaled canvas',
     expect(Math.abs(await value('x') - columns / 4)).toBeLessThanOrEqual(1);
 });
 
+test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true });
+
+    test('PDF header builder: the middle of a small element is free for moving it', async ({ page }) => {
+        await page.goto(ADMIN + '-pdf-layout');
+        await page.locator('.fabricator-hb-open-btn').click();
+        await page.locator('#fabricator-hb-add-title').click();
+        for (const [p, cells] of [['h', 2], ['w', 2]]) {
+            const input = page.locator('#fabricator-hb-props input[data-p="' + p + '"]');
+            await input.fill(String(cells));
+            await input.dispatchEvent('change');
+        }
+        // What a finger lands on, as the direction it resizes to; null moves the element.
+        const under = await page.locator('.fabricator-hb-el--selected').evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const at = (x, y) => document.elementFromPoint(x, y)?.dataset.dir ?? null;
+            const x = box.left + box.width / 2, y = box.top + box.height / 2;
+            return { rows: Math.round(parseFloat(el.style.height) / 15), middle: at(x, y), below: at(x, box.bottom + 6), right: at(box.right + 6, y) };
+        });
+        expect(under).toEqual({ rows: 2, middle: null, below: 's', right: 'e' });
+    });
+});
+
 test('a form: the parts of a name fill the width, and a list of file types doesn\'t widen the page', async ({ page }) => {
     const form = formOnPage({ fields: [
         { id: 'who', type: 'name', label: 'Name', expanded: true, fname_enabled: true, lname_enabled: true },

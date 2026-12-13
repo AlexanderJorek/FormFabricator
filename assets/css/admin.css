@@ -1320,7 +1320,7 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     }
 
     /* Rows: the whole title, and the shortcode on a line of its own; the icon's room goes to them. WordPress breaks
-       code at any character here, so a narrow shortcode became a column of letters. */
+       code at any character here, which would turn a narrow shortcode into a column of letters. */
     .fabricator-form-row         { gap: 10px; padding: 12px; }
     .fabricator-form-row-icon,
     .fabricator-meta-sep         { display: none; }

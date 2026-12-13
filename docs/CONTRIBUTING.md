@@ -58,7 +58,8 @@ build passed or failed; CI shows it as warnings on the run's page.
   ships does, through the build's `composer audit` gate. What couldn't be reached is listed as unchecked. An offline
   build skips it.
 - **An update that can't be taken yet** goes into `heldUpdates` in `tools/build-config.php`, with the first version the
-  reason applies to. It is then listed apart; anything below that version still shows.
+  reason applies to. It is then listed apart. A Composer package's minor updates still show beside a held major one; of
+  everything else the check sees only the newest release, so a hold also hides the releases below it.
 - **It asks the npm registry itself**: `npm outdated` leaves out releases the local Node.js is too old for.
 
 | What | How to update it |
