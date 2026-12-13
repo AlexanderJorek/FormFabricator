@@ -81,7 +81,12 @@ try {
 // After a finished build only: its make-pot gate has then shown that the .pot holds the source's strings.
 if ($exitCode === 0 && !$setupOnly) {
     fabbuildSay('');
-    fabtrPrint($root);
+    try {
+        fabtrPrint($root);
+    } catch (RuntimeException $e) {
+        // The build is done: what the translations need is a hint, never a failure.
+        fabbuildSay('The translations could not be checked.', 'yellow');
+    }
 }
 // Last, whether the build passed or failed, so the list is what stays on the screen.
 if ($updates !== null) {
@@ -608,7 +613,15 @@ function fabbuildZip(string $stageDir, string $zipPath): void
         fabbuildFail('Could not create ' . $zipPath);
     }
     foreach (fabbuildFiles($stageDir) as $rel) {
-        $zip->addFile($stageDir . '/' . $rel, 'formfabricator/' . $rel);
+        // A file gone since it was listed (a virus scanner, a sync client) must stop the build: the verification compares
+        // the archive with the stage as it is by then, so the file would be missing from both.
+        if (!$zip->addFile($stageDir . '/' . $rel, 'formfabricator/' . $rel)) {
+            // Dropped first: an open archive is written to disk when its object goes, without the missing file.
+            $zip->unchangeAll();
+            $zip->close();
+            fabbuildRemove($zipPath);
+            fabbuildFail('Could not add ' . $rel . ' to the archive: it disappeared from ' . $stageDir . ' during the build, or can\'t be read.');
+        }
     }
     foreach (fabbuildEmptyDirs($stageDir) as $rel) {
         $zip->addEmptyDir('formfabricator/' . $rel);
