@@ -880,6 +880,7 @@
     .fabricator-settings-section-header {
         grid-column: 1 !important;
     }
+    .fabricator-reset-actions { flex-wrap: wrap; }
 }
 
 @media (max-width: 1440px) {

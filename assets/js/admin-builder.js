@@ -2426,7 +2426,8 @@ function bindPreview() {
             .then(function (resp) {
                 if (resp.success && resp.data.html) {
                     /* allow-scripts without allow-same-origin: the blob: URL would otherwise share wp-admin's origin. */
-                    var wrapper = '<!doctype html><html><head><meta charset="utf-8"><title>'
+                    var wrapper = '<!doctype html><html><head><meta charset="utf-8">'
+                        + '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'
                         + escHtml(_i18n.previewLabel || 'Preview')
                         + '</title><style>html,body{margin:0;height:100%}'
                         + 'iframe{border:0;display:block;width:100%;height:100%}</style></head>'

@@ -129,6 +129,7 @@ audit` and the package build run only in the release build.
 | E2E, two administrators on the form editor, Settings and PDF Layout: closing the first tab sends the beacon, and the second's "being edited by" notice clears at the next heartbeat | `tests/e2e/specs/edit-lock.spec.js` |
 | E2E, the visitor: a label focuses the answer in its own copy of a form shown twice; the rating by arrow keys and by tap; the slider by mouse drag and by tap; a drawn signature, the mandate's too, survives turning the device; an upload refused in the browser leaves no file and none arrives; ALTCHA's real widget solves the check and the form sends; reCAPTCHA blocked by a content blocker brings the notice and a usable button | `tests/e2e/specs/visitor.spec.js` |
 | E2E, admin screens: core and plugin notices in the notice dock on every screen, floating bottom right in the form editor; the particle background moving, still under reduced motion and when set to Static; WordPress's "Copy suggested policy text" copies FormFabricator's paragraphs; the verifier's upload overlay over the content beside the menu, also scrolled; no resubmission after a verification on reload or back | `tests/e2e/specs/admin.spec.js` |
+| E2E, at a phone's width: no admin screen reaches past the screen's edge, the form list's shortcodes and bulk actions, renaming and saving a form, a form selection's inputs, the PDF header builder's drag on its scaled canvas (with a mouse), a form's name parts and file type list | `tests/e2e/specs/phone.spec.js` |
 
 ## 0. Environment matrix
 

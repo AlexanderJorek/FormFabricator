@@ -526,9 +526,10 @@
         hbNextId = hbLayout.elements.reduce(function(m,e){ return Math.max(m, parseInt((e.id||'0').replace(/\D/g,''))||0); }, 0) + 1;
         var ri = document.getElementById('fabricator-hb-rows');
         if(ri) ri.value = hbLayout.rows || 8;
+        /* Shown first: the canvas is scaled to the room it has. */
+        if(hbModal) hbModal.hidden = false;
         hbRender();
         hbRenderProps();
-        if(hbModal) hbModal.hidden = false;
     }
 
     function hbClose(){ if(hbModal) hbModal.hidden = true; hbDrag = null; }
@@ -545,8 +546,19 @@
         updatePreview();
     }
 
+    /* How far the canvas is scaled down to fit a screen narrower than it (a phone); 1 where it fits. */
+    var hbZoom = 1;
+    function hbFit(){
+        var wrap = hbCanvas.parentNode, cs = getComputedStyle(wrap);
+        var room = wrap.clientWidth - parseFloat(cs.paddingLeft||0) - parseFloat(cs.paddingRight||0);
+        hbZoom = room > 0 ? Math.min(1, room / (HB_COLS * HB_CELL)) : 1;
+        hbCanvas.style.zoom = hbZoom;
+    }
+    window.addEventListener('resize', function(){ if(hbCanvas && hbModal && !hbModal.hidden) hbFit(); });
+
     function hbRender(){
         if(!hbCanvas) return;
+        hbFit();
         var rows = Math.max(2, hbLayout.rows||8);
         hbCanvas.style.width  = (HB_COLS * HB_CELL) + 'px';
         hbCanvas.style.height = (rows    * HB_CELL) + 'px';
@@ -593,8 +605,13 @@
             });
         }
 
-        node.addEventListener('mousedown', function(e){
-            e.preventDefault(); e.stopPropagation();
+        /* Pointer events, so a finger drags as a mouse does. The canvas captures the pointer: hbRender() replaces this
+           node, and events of a pointer whose target is gone would be lost. */
+        node.addEventListener('mousedown', function(e){ e.preventDefault(); e.stopPropagation(); });
+        node.addEventListener('pointerdown', function(e){
+            if(hbDrag || e.button) return;
+            e.stopPropagation();
+            if(hbCanvas.setPointerCapture) hbCanvas.setPointerCapture(e.pointerId);
             hbSel = el.id;
             if(e.target.dataset && e.target.dataset.dir){
                 hbDrag = { type:'resize', dir:e.target.dataset.dir, elId:el.id,
@@ -616,10 +633,10 @@
         });
     }
 
-    document.addEventListener('mousemove', function(e){
+    document.addEventListener('pointermove', function(e){
         if(!hbDrag) return;
-        var dx = Math.round((e.clientX - hbDrag.mx0) / HB_CELL);
-        var dy = Math.round((e.clientY - hbDrag.my0) / HB_CELL);
+        var dx = Math.round((e.clientX - hbDrag.mx0) / (HB_CELL * hbZoom));
+        var dy = Math.round((e.clientY - hbDrag.my0) / (HB_CELL * hbZoom));
         var el = hbGetEl(hbDrag.elId);
         if(!el) return;
 
@@ -642,11 +659,13 @@
         hbSyncPosInputs(el);
     });
 
-    document.addEventListener('mouseup', function(){ if(hbDrag){ hbDrag=null; hbRender(); } });
+    function hbDrop(){ if(hbDrag){ hbDrag=null; hbRender(); } }
+    document.addEventListener('pointerup', hbDrop);
+    document.addEventListener('pointercancel', hbDrop);
 
     /* click canvas background → deselect */
     if(hbCanvas){
-        hbCanvas.addEventListener('mousedown', function(e){
+        hbCanvas.addEventListener('pointerdown', function(e){
             if(e.target===hbCanvas){ hbSel=null; hbRender(); hbRenderProps(); }
         });
     }

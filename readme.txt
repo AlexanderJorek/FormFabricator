@@ -135,6 +135,10 @@ Deactivating keeps everything. Deleting removes all forms, settings, seal keys a
 * Security: on the PDF Verification page, a crafted PDF could use up the server's memory or keep it busy for a long time. The bundled PDF reader (smalot/pdfparser) is updated to 2.15.0, which fixes both (CVE-2026-134129, GHSA-2fjp-6r8q-fg35).
 * Fixed: on iPhones and iPads, the ALTCHA check could fail after the browser tab had been in the background, until the page was reloaded (ALTCHA updated to 3.9.0). The check now needs Chrome or Edge 107, Firefox 104 or Safari 15.4, or newer.
 * Changed: updated the bundled PDF libraries (mPDF 8.3.2, FPDI 2.6.11) and the icons in the admin area (Font Awesome 7.3.1).
+* Fixed: on phones, the form editor's Save button lay outside the screen and the form's name could not be edited; the preview opened at desktop width, and admin notices covered "Add Field".
+* Fixed: on phones and tablets, the lists of forms and form selections cut off their buttons and broke shortcodes into a column of letters, and a form selection's label and description had no room to type.
+* Fixed: the PDF header editor fits a phone's screen, and its elements can be moved and resized by touch. The PDF Verification page shows long file names and hashes in full there.
+* Fixed: in forms on phones, the parts of a Name field fill the width, and a form selection or an Upload field's list of file types no longer makes the page wider than the screen.
 
 = 1.1.2 =
 * Changed: answers can no longer hold "<", ">", or a percent sign followed by two letters or digits that read as a character code (such as "%20"); the form says so at the field before sending. A "%" on its own ("50%", "50 % off") is still fine. This narrows 1.1.1's "answers are recorded exactly as typed": what WordPress's sanitizer would change is now refused instead.

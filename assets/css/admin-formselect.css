@@ -48,6 +48,7 @@
     cursor: grab;
     user-select: none;
     line-height: 1;
+    touch-action: none; /* a finger on the handle drags the row instead of scrolling the dialog */
 }
 
 .fabricator-fsel-item-drag:hover { color: var(--fabricator-text-tertiary); }
@@ -151,4 +152,21 @@
     padding: 10px 12px;
     font-size: 13px;
     color: var(--fabricator-text-muted);
+}
+
+@media (max-width: 782px) {
+    /* The columns' headings go: each form's label and description inputs stand under its name, full width, and name
+       themselves by their placeholders. */
+    .fabricator-fsel-cols-header { display: none; }
+    .fabricator-fsel-item {
+        grid-template-columns: 28px minmax(0, 1fr) 36px 36px;
+        gap: 8px 4px;
+        padding: 8px;
+    }
+    .fabricator-fsel-item-badge { order: 1; font-size: 13px; }
+    .fabricator-fsel-item-fav   { order: 2; height: 32px; font-size: 18px; }
+    .fabricator-fsel-item-remove { order: 3; height: 32px; font-size: 16px; }
+    .fabricator-fsel-item-label,
+    .fabricator-fsel-item-desc  { order: 4; grid-column: 1 / -1; font-size: 16px; }
+    .fabricator-fsel-item-drag  { padding: 8px; font-size: 14px; }
 }

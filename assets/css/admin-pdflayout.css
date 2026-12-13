@@ -243,6 +243,7 @@
 .fabricator-hb-el {
     position:absolute; box-sizing:border-box;
     border:1.5px dashed color-mix(in srgb, var(--fabricator-admin-accent) 50%, transparent); cursor:move; user-select:none;
+    touch-action:none; /* a finger moves the element instead of scrolling */
 }
 .fabricator-hb-el--selected        { border:2px solid var(--fabricator-admin-accent); z-index:20; }
 .fabricator-hb-el-inner            { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
@@ -483,7 +484,7 @@
        because overflow on the list-wrap breaks position:sticky on the title pill */
     .fabricator-pdf-editor-wrap {
         overflow-x: hidden;
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
     }
 
     .fabricator-pdf-settings-panel {
@@ -517,4 +518,24 @@
         transform-origin: unset !important;
         flex-shrink: 0;
     }
+}
+
+@media (max-width: 782px) {
+    .fabricator-preview-toolbar { flex-wrap: wrap; gap: 8px; }
+
+    /* Header builder: below the 46px admin bar, the canvas above the selected element's settings instead of beside
+       them. admin-pdflayout.js scales the canvas to the width. */
+    .fabricator-hb-modal      { top: 46px; }
+    .fabricator-hb-dialog     { width: 100%; height: 100%; border-radius: 0; }
+    .fabricator-hb-body       { flex-direction: column; }
+    .fabricator-hb-canvas-wrap { flex: none; max-height: 45%; padding: 24px 12px 12px; }
+    .fabricator-hb-props      { width: auto; flex: 1; min-height: 0; border-left: 0; border-top: 1px solid var(--fabricator-border-lighter); }
+    /* Dragging hints for a mouse and a keyboard, and the line that sets the buttons apart. */
+    .fabricator-hb-toolbar > span,
+    .fabricator-hb-toolbar > div { display: none; }
+}
+
+@media (pointer: coarse) {
+    /* A fingertip's reach around each resize handle. */
+    .fabricator-hb-handle::after { content: ''; position: absolute; inset: -12px; }
 }
