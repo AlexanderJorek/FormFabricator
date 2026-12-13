@@ -6,7 +6,7 @@
  * build/formfabricator/, zips it to build/formfabricator.zip, verifies the archive, runs the slow
  * suites at the same time (the integration suite as a single site and as a network, and against the plugin unpacked
  * from the zip its "package" group, the E2E suite and WordPress.org's Plugin Check), and writes a CycloneDX SBOM next to the zip. Production dependencies go into the staged copy only; the working tree's vendor/ is never
- * touched. Runs on Windows, macOS and Linux; build.cmd and build.sh start it.
+ * touched. At the end it also says what the translations need (tools/translations-lib.php; never a failure). Runs on Windows, macOS and Linux; build.cmd and build.sh start it.
  *
  * Usage:
  *   php tools/build.php                full release build
@@ -51,6 +51,7 @@ require __DIR__ . '/build-lib.php';
 require __DIR__ . '/testdb.php';
 require __DIR__ . '/plugincheck-lib.php';
 require __DIR__ . '/updates-lib.php';
+require __DIR__ . '/translations-lib.php';
 
 $fabbuildArgs = array_map('strtolower', array_slice($argv, 1));
 $skipAudit    = (bool) array_intersect($fabbuildArgs, ['--skip-audit', '-skipaudit']);
@@ -76,6 +77,11 @@ try {
         fwrite(STDERR, (string) $e . PHP_EOL);
     }
     $exitCode = 1;
+}
+// After a finished build only: its make-pot gate has then shown that the .pot holds the source's strings.
+if ($exitCode === 0 && !$setupOnly) {
+    fabbuildSay('');
+    fabtrPrint($root);
 }
 // Last, whether the build passed or failed, so the list is what stays on the screen.
 if ($updates !== null) {

@@ -41,6 +41,7 @@ suite; on macOS and Linux, point `WP_TESTS_DB_*` at a database (see [Integration
 | Dependency and tool updates, known vulnerabilities | `php tools/updates.php` |
 | Regenerate the `.pot` | `php languages/make-pot.php` |
 | Check the `.pot` is up to date | `php languages/make-pot.php --check` |
+| What the translations need: new, untranslated and unused strings, an old `.mo` | `php tools/translations.php` |
 | Compile a `.po` to `.mo` | `php languages/compile-mo.php languages/formfabricator-de_DE.po` |
 | Release build (all gates) | `build -y` (Windows), `./build.sh -y` (macOS, Linux), or `php tools/build.php` |
 | Offline release build | `build -SkipAudit`, `./build.sh --skip-audit`, or `php tools/build.php --skip-audit` |
@@ -953,6 +954,12 @@ php languages/make-pot.php --check    # exit 1 if it is out of date (pre-release
 ```
 
 It is idempotent: when nothing changed, a re-run rewrites nothing, not even the timestamp.
+
+**Knowing when a translation needs work.** A successful release build says at its end, for each `.po`, whether it is up
+to date or which strings are new, untranslated, fuzzy or no longer used, and whether its `.mo` was compiled from it
+(`tools/translations-lib.php`; on its own: `php tools/translations.php`). It never fails the build: the translations don't
+ship, and a string without one shows in English. A changed English string counts as a new one and an unused one. What
+is imported on translate.wordpress.org it can't see.
 
 **Updating the `.mo`.** After editing a `.po` by hand, recompile it with the bundled compiler (no `msgfmt` or WP-CLI
 needed):
