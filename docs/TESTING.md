@@ -25,8 +25,8 @@ build and CI too: the list of dependency and tool updates and known vulnerabilit
 what the translations need (`tools/translations.php`).
 
 CI (`.github/workflows/tests.yml`) runs on Linux: the phpcs gates and the `.pot` check on PHP 8.3, `unit` + `perf` on
-PHP 8.1–8.4 (8.1 skips `perf`), the integration suite on PHP 8.1 and 8.3, single site and network, against MySQL 8,
-the JS suite on Node 22 and 24, and the E2E suite in all three browsers against the repository. `php -l`, `composer
+PHP 8.1–8.6 (8.1 skips `perf`), the integration suite on PHP 8.1, 8.3, 8.5 and 8.6, single site and network, against
+MySQL 8, the JS suite on Node 22 and 24, and the E2E suite in all three browsers against the repository. `php -l`, `composer
 audit` and the package build run only in the release build.
 
 | Area | Covered by |

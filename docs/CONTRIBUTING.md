@@ -615,8 +615,8 @@ those fields.
 
 | Suite | Command | Loads WordPress? | Release gate in the build | CI |
 |---|---|---|---|---|
-| `unit` + `perf` | `composer test` | No (Brain Monkey stubs) | Yes | PHP 8.1–8.4; 8.1 skips `perf` |
-| `integration` | `composer test:integration` | Yes, real WordPress + DB | Yes, single site and multisite, and its `package` group against the release zip | PHP 8.1 and 8.3, single site and multisite, against a MySQL 8 service |
+| `unit` + `perf` | `composer test` | No (Brain Monkey stubs) | Yes | PHP 8.1–8.6; 8.1 skips `perf` |
+| `integration` | `composer test:integration` | Yes, real WordPress + DB | Yes, single site and multisite, and its `package` group against the release zip | PHP 8.1, 8.3, 8.5 and 8.6, single site and multisite, against a MySQL 8 service |
 | JS | `npm test` | No (jsdom) | Yes | Node 22 and 24 |
 | E2E | `npm run test:e2e` | Yes, a real site served by `php -S` | Yes, against the release zip | Chromium (the runner's Chrome), Firefox, WebKit |
 

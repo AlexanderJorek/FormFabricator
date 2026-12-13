@@ -14,7 +14,6 @@ final class TranslationsTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        require_once self::ROOT . '/tools/build-lib.php';
         require_once self::ROOT . '/tools/translations-lib.php';
     }
 
@@ -63,14 +62,42 @@ final class TranslationsTest extends TestCase
         $po = $dir . '/x.po';
         try {
             file_put_contents($po, "msgid \"Done\"\nmsgstr \"Fertig\"\n");
-            self::assertFalse(fabtrCompiled(self::ROOT, $po), 'no .mo yet');
-            fabbuildRun([PHP_BINARY, self::ROOT . '/languages/compile-mo.php', $po]);
-            self::assertTrue(fabtrCompiled(self::ROOT, $po));
+            self::assertFalse(self::compiled($po), 'no .mo yet');
+            self::runPhp([self::ROOT . '/languages/compile-mo.php', $po]);
+            self::assertTrue(self::compiled($po));
             file_put_contents($po, "msgid \"Done\"\nmsgstr \"Erledigt\"\n");
-            self::assertFalse(fabtrCompiled(self::ROOT, $po), 'the .po changed since');
+            self::assertFalse(self::compiled($po), 'the .po changed since');
         } finally {
             array_map('unlink', glob($dir . '/*') ?: []);
             rmdir($dir);
         }
+    }
+
+    /**
+     * fabtrCompiled() in a PHP process of its own. It starts a process with its output going to a file, which Patchwork
+     * (Brain Monkey's) breaks here on Linux: it wraps every file this process opens, and the file handed on is closed.
+     */
+    private static function compiled(string $po): bool
+    {
+        $code = 'require $argv[1] . "/tools/build-lib.php"; require $argv[1] . "/tools/translations-lib.php";'
+            . 'echo fabtrCompiled($argv[1], $argv[2]) ? "current" : "old";';
+        $answer = self::runPhp(['-r', $code, '--', self::ROOT, $po]);
+        self::assertContains($answer, ['current', 'old']);
+        return $answer === 'current';
+    }
+
+    /**
+     * Runs PHP with these arguments and returns what it prints.
+     *
+     * @param string[] $arguments
+     */
+    private static function runPhp(array $arguments): string
+    {
+        $process = proc_open([PHP_BINARY, ...$arguments], [1 => ['pipe', 'w'], 2 => ['redirect', 1]], $pipes);
+        self::assertIsResource($process);
+        $output = (string) stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        self::assertSame(0, proc_close($process), $output);
+        return $output;
     }
 }
