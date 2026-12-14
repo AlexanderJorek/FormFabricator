@@ -23,32 +23,6 @@ const fixture = JSON.parse(fs.readFileSync(FIXTURE_PATH, 'utf8'));
 const frontJs = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'front.js'), 'utf8');
 const fieldJs = Object.values(fixture.fieldAssets.scripts).map((file) => fs.readFileSync(path.join(ROOT, file), 'utf8'));
 
-/* CSSOM "serialize an identifier" — every browser has CSS.escape(), jsdom does not, and front.js uses it to look up
-   a field by name. https://drafts.csswg.org/cssom/#serialize-an-identifier */
-function cssEscape(value) {
-    const string = String(value);
-    let result = '';
-    for (let i = 0; i < string.length; i++) {
-        const code = string.charCodeAt(i);
-        const ch = string.charAt(i);
-        if (code === 0) {
-            result += '�';
-        } else if ((code >= 0x1 && code <= 0x1F) || code === 0x7F
-            || (i === 0 && code >= 0x30 && code <= 0x39)
-            || (i === 1 && code >= 0x30 && code <= 0x39 && string.charCodeAt(0) === 0x2D)) {
-            result += '\\' + code.toString(16) + ' ';
-        } else if (i === 0 && string.length === 1 && code === 0x2D) {
-            result += '\\' + ch;
-        } else if (code >= 0x80 || code === 0x2D || code === 0x5F
-            || (code >= 0x30 && code <= 0x39) || (code >= 0x41 && code <= 0x5A) || (code >= 0x61 && code <= 0x7A)) {
-            result += ch;
-        } else {
-            result += '\\' + ch;
-        }
-    }
-    return result;
-}
-
 /**
  * @param {string} [bodyHtml] Markup to place in <body> before front.js boots.
  * @returns {{window: Window, document: Document, hooks: object, errors: string[]}}
@@ -65,12 +39,10 @@ function loadPage(bodyHtml = '') {
         virtualConsole,
     });
     const w = dom.window;
-    if (!w.CSS) {
-        w.CSS = {};
-    }
-    if (typeof w.CSS.escape !== 'function') {
-        w.CSS.escape = cssEscape;
-    }
+    // A page's footer scripts run while the document is still loading, so front.js boots on DOMContentLoaded. jsdom has
+    // finished parsing by now ("interactive") and fires that event later: until then the document reads as loading.
+    Object.defineProperty(w.document, 'readyState', { configurable: true, get: () => 'loading' });
+    w.document.addEventListener('DOMContentLoaded', () => { delete w.document.readyState; });
     w.__FABRICATOR_TEST__ = true;
     w.FabricatorForms = JSON.parse(JSON.stringify(fixture.localization));
     for (const code of fieldJs) {
@@ -89,4 +61,4 @@ function fragment(page, html) {
     return el;
 }
 
-module.exports = { fixture, loadPage, fragment, cssEscape, ROOT };
+module.exports = { fixture, loadPage, fragment, ROOT };

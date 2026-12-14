@@ -9,7 +9,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type } = require('./support/admin-page');
+const { loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type, pointer } = require('./support/admin-page');
 
 const TEXT = (id, extra = {}) => Object.assign({ id, type: 'text', label: id.toUpperCase() }, extra);
 const NOTIFICATION = {
@@ -53,6 +53,31 @@ test('page break: its panel has no Conditions tab, and its Back and Next labels 
 
     openField(page, 0);
     assert.equal(conditionsTab.hidden, false, 'other fields keep the tab');
+});
+
+test('options reordered by touch: a second finger changes nothing, and a drag the browser takes over loses no option', async () => {
+    const options = ['a', 'b', 'c'].map((v) => ({ value: v, label: v.toUpperCase(), default: false }));
+    const page = await loadBuilder({ fields: [{ id: 's', type: 'select', label: 'Pick', options }] });
+    const doc = page.document;
+    openField(page, 0);
+    const rows = Array.from(doc.querySelectorAll('.fabricator-sp-option-row'));
+    assert.equal(rows.length, 3);
+    const list = rows[0].parentNode;
+    const handle = (row) => row.querySelector('.fabricator-sp-opt-handle');
+
+    pointer(page, handle(rows[0]), 'pointerdown', 1, 0, -1);
+    assert.equal(rows[0].parentNode, doc.body, 'the row floats under the finger');
+    pointer(page, handle(rows[1]), 'pointerdown', 2, 0, 50);
+    assert.equal(rows[1].parentNode, list, 'the second finger starts no drag');
+    // Every row is at 0 in jsdom: below it the dragged row goes last, above it first.
+    pointer(page, doc, 'pointermove', 1, 0, 10);
+    pointer(page, doc, 'pointermove', 2, 0, -10);
+    pointer(page, doc, 'pointerup', 2, 0, -10);
+    assert.equal(rows[0].parentNode, doc.body, 'nor ends the first');
+    pointer(page, doc, 'pointercancel', 1, 0, 10);
+    assert.equal(list.querySelectorAll('.fabricator-sp-option-row').length, 3);
+    assert.deepEqual((await saveAndRead(page)).fields[0].options.map((o) => o.value), ['b', 'c', 'a']);
+    assert.deepEqual(page.errors, []);
 });
 
 test('a page break, a page header or another group cannot be added inside a group', async () => {

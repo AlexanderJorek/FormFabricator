@@ -13,6 +13,7 @@
 /* Trigger (closed dropdown) */
 .fsel-trigger {
     width: 100%;
+    box-sizing: border-box; /* not every theme sets it: the padding would widen the page */
     display: flex;
     align-items: center;
     justify-content: space-between;

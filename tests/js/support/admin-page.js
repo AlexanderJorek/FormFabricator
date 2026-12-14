@@ -9,7 +9,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM, VirtualConsole } = require('jsdom');
-const { fixture, cssEscape } = require('./page');
+const { fixture } = require('./page');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const script = (name) => fs.readFileSync(path.join(ROOT, 'assets', 'js', name), 'utf8');
@@ -33,12 +33,6 @@ function adminWindow(bodyHtml, server) {
         virtualConsole,
     });
     const w = dom.window;
-    if (!w.CSS) {
-        w.CSS = {};
-    }
-    if (typeof w.CSS.escape !== 'function') {
-        w.CSS.escape = cssEscape;
-    }
     // Layout APIs jsdom does not have: scrolling does nothing here.
     w.Element.prototype.scrollIntoView = function () {};
     Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true });
@@ -114,4 +108,11 @@ function type(page, input, value) {
     input.dispatchEvent(new page.window.Event('input', { bubbles: true }));
 }
 
-module.exports = { adminWindow, loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type, script, attr };
+/** Sends a pointer event of the finger `id` at (x, y). */
+function pointer(page, target, kind, id, x, y) {
+    const event = new page.window.MouseEvent(kind, { bubbles: true, cancelable: true, clientX: x, clientY: y });
+    Object.defineProperty(event, 'pointerId', { value: id });
+    target.dispatchEvent(event);
+}
+
+module.exports = { pointer, adminWindow, loadBuilder, settle, until, wouldWarnOnLeave, saveAndRead, type, script, attr };

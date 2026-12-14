@@ -417,12 +417,16 @@
                 }
 
                 itemsEl.addEventListener('pointerdown', function (e) {
+                    /* One drag at a time, and only the pointer that started it moves and ends it: another finger may
+                       touch the screen meanwhile. */
+                    if (ghost) { return; }
                     var handle = e.target.closest('.fabricator-fsel-item-drag');
                     if (!handle) { return; }
                     var item = handle.closest('.fabricator-fsel-item');
                     if (!item) { return; }
 
                     e.preventDefault();
+                    var pid = e.pointerId;
                     startY = e.clientY;
                     var rect = item.getBoundingClientRect();
                     offY = e.clientY - rect.top;
@@ -442,6 +446,7 @@
                     document.body.appendChild(ghost);
 
                     function onMove(ev) {
+                        if (ev.pointerId !== pid) { return; }
                         ghost.style.top = (ev.clientY - offY) + 'px';
 
                         /* find sibling to insert before */
@@ -463,7 +468,8 @@
 
                     /* pointercancel too: a touch drag the browser takes over (scroll, gesture) fires no pointerup,
                        which left the row a floating ghost and the listeners attached. */
-                    function onUp() {
+                    function onUp(ev) {
+                        if (ev.pointerId !== pid) { return; }
                         document.removeEventListener('pointermove', onMove);
                         document.removeEventListener('pointerup', onUp);
                         document.removeEventListener('pointercancel', onUp);

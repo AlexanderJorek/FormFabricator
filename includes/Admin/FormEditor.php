@@ -10,7 +10,7 @@
  * @author    Alexander Jorek
  * @copyright 2026 Alexander Jorek
  * @license   https://www.gnu.org/licenses/gpl-3.0.html GPL-3.0-or-later
- * @version   1.1.2
+ * @version   1.1.3
  * @link      https://github.com/AlexanderJorek/FormFabricator
  *
  * This program is free software; you can redistribute it and/or
@@ -381,6 +381,11 @@ class FormEditor
             . '#fabricator-preview-content{flex:1;max-width:760px;min-width:0;}'
             . '.fabricator-form-wrap{background:#fff;border-radius:8px;padding:32px;'
             . 'box-shadow:0 2px 12px rgba(0,0,0,.08);box-sizing:border-box;}'
+            . '@media(max-width:600px){'
+            . 'body{flex-direction:column-reverse;align-items:stretch;padding:12px;gap:12px;}'
+            . '#fabricator-preview-content{flex:none;max-width:none;}'
+            . '.fabricator-form-wrap{padding:16px;}'
+            . '}'
             . '@media(prefers-color-scheme:dark){'
             . 'body{background:#1a1a1a;}'
             . '.fabricator-form-wrap{box-shadow:0 2px 16px rgba(0,0,0,.5);}'

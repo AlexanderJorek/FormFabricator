@@ -9,7 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./support/page');
-const { adminWindow, until, script, type } = require('./support/admin-page');
+const { adminWindow, until, script, type, pointer } = require('./support/admin-page');
 
 function loadSelections(server) {
     const page = adminWindow(fixture.admin.formSelect, server);
@@ -83,4 +83,36 @@ test('a refused delete keeps its row and says how many failed', async () => {
     await until(page, () => alerts.length === 1);
     assert.deepEqual(rowTitles(page), ['callback request']);
     assert.equal(alerts[0], fixture.admin.formSelectPage.i18n.bulkDeleteFailed.replace('%d', '1'));
+});
+
+test('reordering by touch: a second finger on another row neither takes over the drag nor loses a form', async () => {
+    const page = loadSelections();
+    const doc = page.document;
+    doc.querySelector('.fabricator-fsel-new-btn').click();
+    // Two forms, added through the dialog's own search.
+    for (let n = 0; n < 2; n++) {
+        type(page, doc.getElementById('fabricator-fsel-search'), '');
+        await until(page, () => doc.querySelector('.fabricator-fsel-sr-item'));
+        doc.querySelector('.fabricator-fsel-sr-item').click();
+        doc.querySelectorAll('.fabricator-fsel-sr-item').forEach((b) => b.remove());
+    }
+    const items = doc.getElementById('fabricator-fsel-items');
+    const rows = Array.from(items.querySelectorAll('.fabricator-fsel-item'));
+    assert.equal(rows.length, 2);
+    const handle = (row) => row.querySelector('.fabricator-fsel-item-drag');
+
+    pointer(page, handle(rows[0]), 'pointerdown', 1, 0, 0);
+    assert.equal(rows[0].parentNode, doc.body, 'the row floats under the finger');
+    pointer(page, handle(rows[1]), 'pointerdown', 2, 0, 50);
+    assert.equal(rows[1].parentNode, items, 'the second finger starts no drag');
+    pointer(page, doc, 'pointerup', 2, 0, 50);
+    assert.equal(rows[0].parentNode, doc.body, 'nor ends the first');
+    pointer(page, doc, 'pointercancel', 1, 0, 0);
+    assert.equal(items.querySelectorAll('.fabricator-fsel-item').length, 2, 'both forms are in the selection');
+    assert.deepEqual(page.errors, []);
+
+    pointer(page, handle(rows[1]), 'pointerdown', 3, 0, 0);
+    assert.equal(rows[1].parentNode, doc.body, 'the next drag starts');
+    pointer(page, doc, 'pointerup', 3, 0, 0);
+    assert.equal(rows[1].parentNode, items);
 });

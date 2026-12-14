@@ -19,8 +19,8 @@
 // phpcs:disable WordPress.PHP.NoSilencedErrors.Discouraged
 // phpcs:disable WordPress.WP.AlternativeFunctions
 
-const FABTESTDB_VERSION = '11.4.13';
-const FABTESTDB_SHA256  = 'd62986d433eeebfde218560b276103831604a61e929e87f1a17f5aebd80257e2';
+const FABTESTDB_VERSION = '11.4.14';
+const FABTESTDB_SHA256  = '9d9b410eb7b65f6616f29d933d76ee90cf7af4ba179a2d437e0f09f5bf6650df';
 // A localhost-only server that exists for the length of one build.
 const FABTESTDB_ROOT_PW = 'root';
 

@@ -1253,6 +1253,15 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     border-color: var(--fabricator-admin-accent);
 }
 
+/* Tablets and small windows: the toolbar's three parts don't fit on one line beside the admin menu. */
+@media (max-width: 1200px) {
+    .fabricator-list-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+}
+
 @media (max-width: 782px) {
 
     /* 60px top padding = guaranteed clearance below the 46px WP admin bar even when
@@ -1260,16 +1269,67 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     .fabricator-list-page .fabricator-list-wrap.wrap {
         padding: 60px 12px 24px !important;
     }
-    /* Toolbar: 2-row grid — [left | right] on row 1, [search] full-width on row 2 */
+    /* Toolbar, one row each: select-all and search, the bulk actions while rows are ticked, then import and "new".
+       The left part's box is dissolved (display: contents), so its checkbox and its bulk bar are placed on their own. */
     .fabricator-list-toolbar {
-        grid-template-columns: auto 1fr;
-        grid-template-rows: auto auto;
-        gap: 6px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 12px;
     }
-    .fabricator-toolbar-left   { grid-column: 1; grid-row: 1; }
-    .fabricator-toolbar-right  { grid-column: 2; grid-row: 1; justify-self: end; }
-    .fabricator-toolbar-center { grid-column: 1 / -1; grid-row: 2; }
-    .fabricator-bulk-bar { gap: 4px; }
+    .fabricator-toolbar-left           { display: contents; }
+    .fabricator-toolbar-left[hidden],
+    .fabricator-toolbar-center[hidden],
+    .fabricator-bulk-bar[hidden]       { display: none; }
+    .fabricator-select-all-wrap        { order: 1; }
+    .fabricator-toolbar-center         { order: 2; flex: 1; min-width: 0; }
+    .fabricator-bulk-bar               { order: 3; flex: 1 0 100%; flex-wrap: wrap; }
+    .fabricator-toolbar-right          { order: 4; flex: 1 0 100%; min-width: 0; }
+    .fabricator-toolbar-right > .button { flex-shrink: 0; margin-left: auto; }
+
+    /* 16px text: iOS zooms the page into a focused input with a smaller one. */
+    #fabricator-form-search,
+    #fabricator-fsel-form-search,
+    #fabricator-form-search:focus,
+    #fabricator-fsel-form-search:focus {
+        width: 100%;
+        max-width: none;
+        height: 34px !important;
+        font-size: 16px;
+        text-align: left;
+    }
+    /* Buttons a finger can hit; the desktop size is 24px. */
+    .fabricator-list-btn.button,
+    .fabricator-list-btn.button-primary,
+    .fabricator-btn-edit.button,
+    .fabricator-row-menu-btn.button,
+    .fabricator-import-wrap .button {
+        height: 34px !important;
+        line-height: 32px !important;
+        margin: 0 !important;
+        font-size: 13px !important;
+    }
+    .fabricator-row-menu-btn.button { width: 34px !important; }
+    /* WordPress's own size for touch screens, which its tick is drawn for. */
+    .fabricator-row-check-wrap input[type="checkbox"],
+    #fabricator-select-all,
+    #fabricator-fsel-select-all {
+        width: 25px;
+        height: 25px;
+        margin: 0;
+    }
+
+    /* Rows: the whole title, and the shortcode on a line of its own; the icon's room goes to them. WordPress breaks
+       code at any character here, which would turn a narrow shortcode into a column of letters. */
+    .fabricator-form-row         { gap: 10px; padding: 12px; }
+    .fabricator-form-row-icon,
+    .fabricator-meta-sep         { display: none; }
+    .fabricator-form-row-title   { white-space: normal; overflow-wrap: anywhere; }
+    .fabricator-form-row-meta    { flex-wrap: wrap; gap: 4px 6px; }
+    .fabricator-form-row-meta > span { white-space: nowrap; }
+    .fabricator-form-row-code    { word-break: normal; }
+
+    .fabricator-modal-box { padding: 24px 20px; }
 
     .fabricator-settings-topbar {
         flex-wrap: wrap;

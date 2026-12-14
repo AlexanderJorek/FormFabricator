@@ -147,6 +147,18 @@ test('ALTCHA: focusing the form solves the check in the browser, and the form se
     await mailWithSubject(subject);
 });
 
+test('ALTCHA: a challenge that cannot be fetched shows the field\'s own text, not the request\'s error', async ({ page }) => {
+    const form = formOnPage({
+        fields: [{ id: 'name', type: 'text', label: 'Name' }, { id: 'cap', type: 'captcha', label: 'CAPTCHA', provider: 'altcha', required: true }],
+    });
+    await page.route(/action=fabricator_forms_altcha_challenge/, (route) => route.fulfill({ status: 500, body: 'broken' }));
+    await openForm(page, form.url);
+    await page.getByLabel('Name').fill('Ada');
+    const widget = page.locator('altcha-widget');
+    await expect(widget).toContainText('Verification failed. Try again later.');
+    await expect(widget).not.toContainText('Error:');
+});
+
 test('reCAPTCHA blocked by a content blocker: the visitor is told, and the button can be pressed again', async ({ page }) => {
     wp({ do: 'option', name: 'fabricator_forms_recaptcha_site_key', value: 'e2e-site-key' });
     const form = formOnPage({

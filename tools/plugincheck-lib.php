@@ -19,8 +19,8 @@
 
 const FABPC_PLUGIN_CHECK_VERSION = '2.2.0';
 const FABPC_PLUGIN_CHECK_SHA256  = 'c9d26a644c4be2f7eb6223e837b2b38a9780a7873e7db30f49507412d541243b';
-const FABPC_WP_CLI_VERSION       = '2.12.0';
-const FABPC_WP_CLI_SHA256        = 'ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c';
+const FABPC_WP_CLI_VERSION       = '3.0.1';
+const FABPC_WP_CLI_SHA256        = '9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161';
 
 /**
  * Where the tools are kept: %LOCALAPPDATA%\FormFabricator\plugin-check on Windows, the user's cache folder elsewhere.

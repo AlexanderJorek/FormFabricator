@@ -144,6 +144,7 @@
        reset the +80px desktop sidebar offset back to a true 50% centre. */
     #fabricator-pdf-scan-more-btn {
         left: 50% !important;
+        white-space: nowrap;
     }
     .fabricator-pdf-idle-card,
     #fabricator-pdf-scan-more-backdrop .fabricator-pdf-idle-card {
@@ -584,8 +585,12 @@
             }
             #fabricator-pdf-file-queue li:last-child,
             #fabricator-pdf-file-queue-more li:last-child { margin-bottom: 0; }
+            /* A long file name breaks instead of pushing its remove button out of the card. */
+            #fabricator-pdf-file-queue li > span,
+            #fabricator-pdf-file-queue-more li > span { min-width: 0; overflow-wrap: anywhere; }
             #fabricator-pdf-file-queue .fabricator-pdf-remove-file,
             #fabricator-pdf-file-queue-more .fabricator-pdf-remove-file {
+                flex-shrink: 0;
                 background: none;
                 border: none;
                 cursor: pointer;
@@ -745,6 +750,7 @@
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             }
             .fabricator-pdf-summary-verdict {
+                overflow-wrap: anywhere; /* file names */
                 padding: 11px 16px;
                 font-size: 15px;
                 font-weight: 700;
@@ -932,3 +938,14 @@
     color: #1d2327;
 }
 .fabricator-pdf-problem__body .dashicons { color: var(--fabricator-problem-color); flex-shrink: 0; }
+
+/* Last, so they win over the rules above. */
+@media (max-width: 782px) {
+    /* A hash goes below its label: beside it, it gets room for one character per line. */
+    .fabricator-pdf-hash-row { flex-wrap: wrap; }
+    .fabricator-pdf-summary-table th:nth-child(2),
+    .fabricator-pdf-summary-table td:nth-child(2) { width: auto; }
+    .fabricator-pdf-problem__hdr { grid-template-columns: minmax(0, 1fr) auto; }
+    .fabricator-pdf-problem__name { grid-column: 1; text-align: left; }
+    .fabricator-pdf-problem__pill { grid-column: 2; }
+}

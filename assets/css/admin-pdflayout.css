@@ -231,7 +231,8 @@
 }
 
 .fabricator-hb-body               { display:flex; flex:1; min-height:0; overflow:hidden; }
-.fabricator-hb-canvas-wrap        { overflow:auto; flex:1; padding:24px; background:color-mix(in srgb, var(--fabricator-admin-accent) 8%, #e8e9ea); display:flex; justify-content:center; align-items:flex-start; min-height:0; }
+/* The gutter: hbFit() measures the width before the canvas has the height that may bring a scrollbar. */
+.fabricator-hb-canvas-wrap        { overflow:auto; scrollbar-gutter:stable; flex:1; padding:24px; background:color-mix(in srgb, var(--fabricator-admin-accent) 8%, #e8e9ea); display:flex; justify-content:center; align-items:flex-start; min-height:0; }
 .fabricator-hb-canvas {
     position:relative; background-color:#fff; flex-shrink:0;
     background-image:linear-gradient(to right,rgba(0,0,0,.07) 1px,transparent 1px),
@@ -243,6 +244,7 @@
 .fabricator-hb-el {
     position:absolute; box-sizing:border-box;
     border:1.5px dashed color-mix(in srgb, var(--fabricator-admin-accent) 50%, transparent); cursor:move; user-select:none;
+    touch-action:none; /* a finger moves the element instead of scrolling */
 }
 .fabricator-hb-el--selected        { border:2px solid var(--fabricator-admin-accent); z-index:20; }
 .fabricator-hb-el-inner            { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
@@ -483,7 +485,7 @@
        because overflow on the list-wrap breaks position:sticky on the title pill */
     .fabricator-pdf-editor-wrap {
         overflow-x: hidden;
-        grid-template-columns: 1fr !important;
+        grid-template-columns: minmax(0, 1fr) !important;
     }
 
     .fabricator-pdf-settings-panel {
@@ -517,4 +519,42 @@
         transform-origin: unset !important;
         flex-shrink: 0;
     }
+}
+
+@media (max-width: 782px) {
+    .fabricator-preview-toolbar { flex-wrap: wrap; gap: 8px; }
+
+    /* Header builder: below the 46px admin bar, the canvas above the selected element's settings instead of beside
+       them. admin-pdflayout.js scales the canvas to the width. */
+    .fabricator-hb-modal      { top: 46px; }
+    .fabricator-hb-dialog     { width: 100%; height: 100%; border-radius: 0; }
+    .fabricator-hb-body       { flex-direction: column; }
+    .fabricator-hb-canvas-wrap { flex: none; max-height: 45%; padding: 24px 12px 12px; }
+    .fabricator-hb-props      { width: auto; flex: 1; min-height: 0; border-left: 0; border-top: 1px solid var(--fabricator-border-lighter); }
+    /* Dragging hints for a mouse and a keyboard, and the line that sets the buttons apart. */
+    .fabricator-hb-toolbar > span,
+    .fabricator-hb-toolbar > div { display: none; }
+}
+
+@media (max-width: 600px) {
+    /* WordPress's admin bar scrolls away with the page here, so the builder covers the whole screen, bar included. */
+    .fabricator-hb-modal { top: 0; z-index: 100000; }
+}
+
+@media (pointer: coarse) {
+    /* A fingertip's reach around each resize handle, outwards only: the inside of a small element stays free for
+       moving it. */
+    .fabricator-hb-handle::after { content: ''; position: absolute; inset: -12px; }
+    .fabricator-hb-handle--n::after,
+    .fabricator-hb-handle--ne::after,
+    .fabricator-hb-handle--nw::after { bottom: 0; }
+    .fabricator-hb-handle--s::after,
+    .fabricator-hb-handle--se::after,
+    .fabricator-hb-handle--sw::after { top: 0; }
+    .fabricator-hb-handle--e::after,
+    .fabricator-hb-handle--ne::after,
+    .fabricator-hb-handle--se::after { left: 0; }
+    .fabricator-hb-handle--w::after,
+    .fabricator-hb-handle--nw::after,
+    .fabricator-hb-handle--sw::after { right: 0; }
 }

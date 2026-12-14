@@ -11,7 +11,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture } = require('./support/page');
-const { adminWindow, settle, until, script, type } = require('./support/admin-page');
+const { adminWindow, settle, until, script, type, pointer } = require('./support/admin-page');
 
 const DATA = fixture.admin.pdfLayoutPage.data;
 const I18N = fixture.admin.pdfLayoutPage.i18n;
@@ -65,6 +65,40 @@ test('the preview dates the sample as the PDF does: the signing-time format in t
     // The PDF preview is made for no form, so it names no form ID (layout.php), and the live preview matches it.
     assert.ok(text.includes(I18N.formLabel + ' ' + I18N.sampleFormName));
     assert.doesNotMatch(text, /\(ID:/);
+});
+
+test('header builder: only the finger that started a drag moves the element and ends the drag', async () => {
+    const page = await loadLayout();
+    const doc = page.document;
+    const finger = (target, kind, id, x) => pointer(page, target, kind, id, x, 0);
+    const column = () => Number(doc.querySelector('#fabricator-hb-props input[data-p="x"]').value);
+
+    doc.querySelector('.fabricator-hb-open-btn').click();
+    doc.getElementById('fabricator-hb-add-title').click();
+    // Ten columns wide, so there is room to move it.
+    const added = Array.from(doc.querySelectorAll('.fabricator-hb-el')).pop();
+    const east = added.querySelector('.fabricator-hb-handle--e');
+    const full = Number(doc.querySelector('#fabricator-hb-props input[data-p="w"]').value);
+    finger(east, 'pointerdown', 1, 0);
+    finger(doc, 'pointermove', 1, (10 - full) * 15);
+    finger(doc, 'pointerup', 1, (10 - full) * 15);
+    assert.equal(column(), 0);
+
+    finger(doc.querySelector('.fabricator-hb-el--selected'), 'pointerdown', 1, 0);
+    finger(doc, 'pointermove', 1, 45);
+    assert.equal(column(), 3);
+    finger(doc, 'pointermove', 2, 300);
+    assert.equal(column(), 3, 'another finger doesn\'t move it');
+    finger(doc.getElementById('fabricator-hb-canvas'), 'pointerdown', 2, 300);
+    assert.ok(doc.querySelector('.fabricator-hb-el--selected'), 'nor deselects it on the empty canvas');
+    finger(doc, 'pointerup', 2, 300);
+    finger(doc, 'pointercancel', 2, 300);
+    finger(doc, 'pointermove', 1, 75);
+    assert.equal(column(), 5, 'nor does lifting it end the drag');
+    finger(doc, 'pointerup', 1, 75);
+    finger(doc, 'pointermove', 1, 150);
+    assert.equal(column(), 5, 'the drag is over');
+    assert.deepEqual(page.errors, []);
 });
 
 test('a save shows the server\'s warning about signatures without a reload, and a later save without one removes it', async () => {
